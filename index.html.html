@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Jhea</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#eef2ff,#f8fafc);
+  perspective:1200px;
+  overflow:hidden;
+  padding:20px;
+  touch-action:manipulation; /* FIX mobile click delay */
+}
+
+.scene{
+  transform-style:preserve-3d;
+  transition:transform 0.2s;
+  width:100%;
+  max-width:420px;
+  position:relative;
+  z-index:5;
+}
+
+.card{
+  position:relative;
+  z-index:10;
+  background:rgba(255,255,255,0.95);
+  padding:25px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 20px 40px rgba(0,0,0,0.12);
+  transform:translateZ(40px);
+}
+
+h1{font-size:1.6em;color:#222;margin-bottom:10px}
+p{color:#555;margin-bottom:20px;min-height:60px;line-height:1.5;white-space:pre-line}
+
+button{
+  padding:14px 20px;
+  border:none;
+  border-radius:12px;
+  background:#6366f1;
+  color:white;
+  cursor:pointer;
+  font-size:1em;
+  width:100%;
+  position:relative;
+  z-index:20;
+  touch-action:manipulation;
+}
+
+button:active{
+  transform:scale(0.95);
+}
+
+button:active{
+  transform:scale(0.95);
+}
+
+/* FLOWER */
+.flower{
+  position:absolute;
+  width:40px;
+  height:40px;
+  transform-style:preserve-3d;
+  animation:fly 4s ease forwards;
+  pointer-events:none; /* FIX klik */
+}
+
+.petal{
+  position:absolute;
+  width:16px;
+  height:28px;
+  background:linear-gradient(180deg,#c7d2fe,#818cf8);
+  border-radius:50%;
+  transform-origin:bottom center;
+}
+
+.center{
+  position:absolute;
+  width:10px;
+  height:10px;
+  background:#facc15;
+  border-radius:50%;
+  top:15px;
+  left:15px;
+}
+
+@keyframes fly{
+  0%{transform:translateY(100vh) scale(0.3) rotateX(0deg);opacity:0}
+  50%{opacity:1}
+  100%{transform:translateY(-60vh) scale(1) rotateX(360deg);opacity:0}
+}
+
+/* particles */
+.dot{
+  position:absolute;
+  width:5px;
+  height:5px;
+  background:#a5b4fc;
+  border-radius:50%;
+  opacity:0.4;
+  animation:float 8s linear infinite;
+  pointer-events:none; /* FIX: biar ga nutup klik */
+}
+
+@keyframes float{
+  from{transform:translateY(100vh)}
+  to{transform:translateY(-10vh)}
+}
+
+/* RESPONSIVE */
+@media(max-width:480px){
+  h1{font-size:1.4em}
+  p{font-size:0.95em}
+  button{width:100%}
+}
+
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+  <div class="card">
+    <h1>Halo Jhea</h1>
+    <p id="text">Halo Jhea, salam kenal</p>
+    <button id="nextBtn">Next</button>
+  </div>
+</div>
+
+<script>
+// SAFE PARALLAX (disable on touch)
+const scene=document.getElementById('scene');
+if(window.innerWidth > 768){
+  document.addEventListener('mousemove',(e)=>{
+    let x=(e.clientX/window.innerWidth-0.5)*15;
+    let y=(e.clientY/window.innerHeight-0.5)*15;
+    scene.style.transform=`rotateY(${x}deg) rotateX(${-y}deg)`;
+  });
+}
+
+// BUTTON EVENT SUPER SAFE (iPhone fix)
+const btn = document.getElementById('nextBtn');
+btn.onclick = next;
+btn.addEventListener('touchend', function(e){
+  e.preventDefault();
+  next();
+});
+
+// TEXT
+const messages=[
+"Halo Jhea, salam kenal",
+"Coding malam sampai pagi hari,\nBug datang silih berganti\nHalo Jhea kenalin nama aku Fahri\nAnak IT yang siap nge compile senyum mu setiap hari",
+"semoga kamu lagi baik-baik aja",
+"dan kalau lagi capek...",
+"semoga ini sedikit bikin kamu senyum"
+];
+
+let i=0;
+
+function next(){
+  const text=document.getElementById('text');
+
+  if(i < messages.length-1){
+    i++;
+    text.style.opacity=0;
+    setTimeout(()=>{
+      text.innerText=messages[i];
+      text.style.opacity=1;
+    },200);
+  }
+
+  createFlower();
+
+  if(i===messages.length-1 && !document.getElementById('catGif')){
+    showCat();
+  }
+}
+
+// FLOWER
+function createFlower(){
+  const flower=document.createElement('div');
+  flower.className='flower';
+  flower.style.left=Math.random()*100+'vw';
+
+  for(let j=0;j<6;j++){
+    const p=document.createElement('div');
+    p.className='petal';
+    p.style.transform=`rotateY(${j*60}deg) translateZ(10px)`;
+    flower.appendChild(p);
+  }
+
+  const center=document.createElement('div');
+  center.className='center';
+  flower.appendChild(center);
+
+  document.body.appendChild(flower);
+  setTimeout(()=>flower.remove(),4000);
+}
+
+// CAT
+function showCat(){
+  const img=document.createElement('img');
+  img.id='catGif';
+  img.src='https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif';
+  img.style.width='120px';
+  img.style.marginTop='15px';
+  img.style.borderRadius='12px';
+
+  document.querySelector('.card').appendChild(img);
+}
+
+// PARTICLES
+for(let k=0;k<20;k++){
+  const d=document.createElement('div');
+  d.className='dot';
+  d.style.left=Math.random()*100+'vw';
+  d.style.animationDuration=(5+Math.random()*5)+'s';
+  document.body.appendChild(d);
+}
+</script>
+
+</body>
+</html>
